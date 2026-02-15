@@ -4,12 +4,13 @@ from emergentintegrations.payments.stripe.checkout import (
     CheckoutSessionRequest,
     CheckoutSessionResponse
 )
-from motor.motor_asyncio import AsyncIOMotorClient
+
 from models import User, Payment, PaymentStatus, SubscriptionTier
 from auth import get_current_active_user
 from config import get_settings
 from datetime import datetime
 import os
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -19,9 +20,6 @@ router = APIRouter(prefix="/api/payments", tags=["pagamentos"])
 settings = get_settings()
 
 # MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 # Planos de assinatura
 SUBSCRIPTION_PLANS = {

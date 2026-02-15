@@ -1,10 +1,11 @@
 from fastapi import APIRouter, HTTPException, status
-from motor.motor_asyncio import AsyncIOMotorClient
+
 from models import BadgeVerification, Badge, Organization, BadgeStatus
 from services.blockchain import get_blockchain_service
 from services.ipfs import get_ipfs_service
 from datetime import datetime
 import os
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -12,9 +13,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/verify", tags=["verificação pública"])
 
 # MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 blockchain_service = get_blockchain_service()
 ipfs_service = get_ipfs_service()

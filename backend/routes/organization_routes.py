@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, status
-from motor.motor_asyncio import AsyncIOMotorClient
+
 from models import (
     Organization, OrganizationCreate, OrganizationUpdate,
     User, UserRole, SubscriptionTier
@@ -9,6 +9,7 @@ from services.utils import utils
 from datetime import datetime
 from typing import List
 import os
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -16,9 +17,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/organizations", tags=["organizações"])
 
 # MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 @router.post("/", response_model=Organization, status_code=status.HTTP_201_CREATED)
 async def create_organization(

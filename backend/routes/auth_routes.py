@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends, status
-from motor.motor_asyncio import AsyncIOMotorClient
+
 from models import User, UserCreate, UserLogin, Token, UserRole
 from auth import get_password_hash, verify_password, create_access_token, get_current_active_user
 from datetime import datetime, timedelta
 import os
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -11,9 +12,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["autenticação"])
 
 # MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserCreate):

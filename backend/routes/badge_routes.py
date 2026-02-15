@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, status, Response
-from motor.motor_asyncio import AsyncIOMotorClient
+
 from models import (
     Badge, BadgeCreate, BadgeUpdate, BadgeRevoke, BadgeStatus,
     User, UserRole, Organization, BadgeVerification, SubscriptionTier
@@ -12,6 +12,7 @@ from services.utils import utils
 from datetime import datetime
 from typing import List, Optional
 import os
+from database import db
 import logging
 
 logger = logging.getLogger(__name__)
@@ -19,9 +20,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/badges", tags=["badges"])
 
 # MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 # Serviços
 blockchain_service = get_blockchain_service()
