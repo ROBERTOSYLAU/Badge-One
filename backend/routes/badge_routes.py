@@ -360,12 +360,19 @@ async def revoke_badge(
     # Envia email de notificação se holder tiver email
     if badge_doc.get("holder_email"):
         try:
+            # Busca organização
+            org_doc = await db.organizations.find_one(
+                {"id": badge_doc["organization_id"]},
+                {"_id": 0, "name": 1}
+            )
+            org_name = org_doc.get("name") if org_doc else "Organização"
+            
             await email_service.send_badge_revoked_email(
                 recipient_email=badge_doc["holder_email"],
                 recipient_name=badge_doc["holder_name"],
                 badge_type=badge_doc["badge_type"],
                 revocation_reason=revoke_data.revocation_reason,
-                organization_name=org_doc.get("name", "Organização") if org_doc else "Organização"
+                organization_name=org_name
             )
             logger.info(f"Email de revogação enviado para {badge_doc['holder_email']}")
         except Exception as e:
