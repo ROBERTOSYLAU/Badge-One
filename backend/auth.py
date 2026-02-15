@@ -6,15 +6,11 @@ from datetime import datetime, timedelta
 from typing import Optional
 from config import get_settings
 from models import User, UserRole
-from motor.motor_asyncio import AsyncIOMotorClient
+from database import db
 
 settings = get_settings()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
-
-# MongoDB connection
-client = AsyncIOMotorClient(settings.mongo_url)
-db = client[settings.db_name]
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
