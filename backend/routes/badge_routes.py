@@ -9,6 +9,7 @@ from services.blockchain import get_blockchain_service
 from services.ipfs import get_ipfs_service
 from services.storage import get_storage_service
 from services.utils import utils
+from services.email import get_email_service
 from datetime import datetime
 from typing import List, Optional
 import os
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/api/badges", tags=["badges"])
 blockchain_service = get_blockchain_service()
 ipfs_service = get_ipfs_service()
 storage_service = get_storage_service()
+email_service = get_email_service()
 
 # Limites por plano de assinatura
 SUBSCRIPTION_LIMITS = {
@@ -209,6 +211,23 @@ async def issue_badge(
     
     logger.info(f"Badge {badge.id} emitido com sucesso por {current_user.email}")
     
+    # Envia email de confirmação se holder tiver email
+    if badge.holder_email:
+        try:
+            await email_service.send_badge_issued_email(
+                recipient_email=badge.holder_email,
+                recipient_name=badge.holder_name,
+                badge_type=badge.badge_type,
+                badge_id=badge.id,
+                organization_name=org.name,
+                verification_url=verification_url,
+                expiration_date=badge.expiration_date
+            )
+            logger.info(f"Email de emissão enviado para {badge.holder_email}")
+        except Exception as e:
+            logger.error(f"Erro ao enviar email de emissão: {e}")
+            # Não falha a emissão se email falhar
+    
     return badge
 
 @router.get("/", response_model=List[Badge])
@@ -337,6 +356,20 @@ async def revoke_badge(
     })
     
     logger.info(f"Badge {badge_id} revogado por {current_user.email}")
+    
+    # Envia email de notificação se holder tiver email
+    if badge_doc.get("holder_email"):
+        try:
+            await email_service.send_badge_revoked_email(
+                recipient_email=badge_doc["holder_email"],
+                recipient_name=badge_doc["holder_name"],
+                badge_type=badge_doc["badge_type"],
+                revocation_reason=revoke_data.revocation_reason,
+                organization_name=org_doc.get("name", "Organização") if org_doc else "Organização"
+            )
+            logger.info(f"Email de revogação enviado para {badge_doc['holder_email']}")
+        except Exception as e:
+            logger.error(f"Erro ao enviar email de revogação: {e}")
     
     return {"message": "Badge revogado com sucesso", "badge_id": badge_id}
 

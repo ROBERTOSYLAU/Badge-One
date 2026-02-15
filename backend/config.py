@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     # Stripe
     stripe_api_key: str = "sk_test_emergent"
     
+    # SendGrid
+    sendgrid_api_key: Optional[str] = None
+    sender_email: str = "noreply@badgeone.com.br"
+    
     # Pinata IPFS
     pinata_api_key: Optional[str] = None
     pinata_api_secret: Optional[str] = None
